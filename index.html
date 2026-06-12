@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>숨 고르기 — 호흡 가이드</title>
+<meta name="description" content="과호흡 진정과 이완 훈련을 위한 호흡 가이드. 원을 따라 천천히 숨을 쉬어 보세요.">
+<meta property="og:title" content="숨 고르기 — 호흡 가이드">
+<meta property="og:description" content="원을 따라 천천히 숨을 쉬어 보세요. 4-6 호흡, 박스 호흡, 4-7-8 호흡 지원.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root {
+  --bg: #161C25;
+  --surface: #1F2733;
+  --line: #2C3644;
+  --text: #E9EEF3;
+  --muted: #8E9CAB;
+  --moon: #AFC8D8;
+  --moon-deep: #7FA3B8;
+  --sage: #A9C5B4;
+  --circle-min: 0.42;
+  --circle-max: 1;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+header {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding-top: 8px;
+}
+h1 {
+  font-family: "Gowun Dodum", "Pretendard Variable", sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.sub {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 22px;
+}
+.pattern {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 14px;
+  padding: 12px 8px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.pattern small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  opacity: 0.75;
+  margin-top: 2px;
+}
+.pattern.active {
+  border-color: var(--moon-deep);
+  background: #232F3D;
+  color: var(--text);
+}
+.pattern:focus-visible, .ctrl:focus-visible {
+  outline: 2px solid var(--moon);
+  outline-offset: 2px;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 420px;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.halo, .orb {
+  position: absolute;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+}
+.halo {
+  width: min(76vw, 320px);
+  height: min(76vw, 320px);
+  border: 1px solid var(--line);
+  transform: translate(-50%, -50%);
+}
+.orb {
+  width: min(76vw, 320px);
+  height: min(76vw, 320px);
+  background: radial-gradient(circle at 50% 42%, #C4DAE7 0%, var(--moon) 38%, var(--moon-deep) 78%, #5E839A 100%);
+  transform: translate(-50%, -50%) scale(var(--circle-min));
+  transition: transform 1s linear;
+  box-shadow: 0 0 80px rgba(143, 175, 196, 0.18);
+}
+.orb.idle {
+  animation: rest 8s ease-in-out infinite;
+}
+@keyframes rest {
+  0%, 100% { transform: translate(-50%, -50%) scale(var(--circle-min)); }
+  50% { transform: translate(-50%, -50%) scale(0.5); }
+}
+.readout {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+}
+.phase {
+  font-family: "Gowun Dodum", sans-serif;
+  font-size: 24px;
+  color: #10161E;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.25);
+}
+.phase.outside {
+  color: var(--text);
+  text-shadow: none;
+}
+.secs {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #2A3B47;
+  font-variant-numeric: tabular-nums;
+}
+.secs.outside { color: var(--muted); }
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+.ctrl {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  border-radius: 999px;
+  padding: 14px 38px;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  transition: background 0.25s, border-color 0.25s;
+}
+.ctrl:hover { border-color: var(--moon-deep); }
+.ctrl:active { transform: scale(0.98); }
+.meta {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.tip {
+  margin-top: 22px;
+  max-width: 420px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.tip strong { color: var(--sage); font-weight: 500; }
+footer {
+  margin-top: 18px;
+  font-size: 11.5px;
+  color: #5C6B7A;
+  text-align: center;
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb { transition: transform 0.4s ease; }
+  .orb.idle { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>숨 고르기</h1>
+  <p class="sub">원이 커질 때 들이쉬고, 작아질 때 내쉬세요</p>
+</header>
+
+<div class="patterns" role="group" aria-label="호흡 패턴 선택">
+  <button class="pattern active" data-p="46">4-6 진정<small>증상이 왔을 때</small></button>
+  <button class="pattern" data-p="426">4-2-6<small>평소 연습</small></button>
+  <button class="pattern" data-p="box">박스 4-4-4-4<small>긴장 관리</small></button>
+  <button class="pattern" data-p="478">4-7-8<small>자기 전 이완</small></button>
+</div>
+
+<div class="stage">
+  <div class="halo" aria-hidden="true"></div>
+  <div class="orb idle" id="orb" aria-hidden="true"></div>
+  <div class="readout" aria-live="polite">
+    <p class="phase outside" id="phase">준비되면 시작을 누르세요</p>
+    <p class="secs outside" id="secs">&nbsp;</p>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="ctrl" id="toggle">시작</button>
+</div>
+<div class="meta">
+  <span id="cycles">0회 완료</span>
+  <span id="elapsed">0:00</span>
+</div>
+
+<p class="tip" id="tip"><strong>증상이 왔을 때</strong>는 내쉬는 숨에만 집중하세요. 입술을 살짝 오므리고 천천히, 길게 내쉬면 됩니다.</p>
+
+<footer>
+  이 가이드는 의학적 진단이나 치료를 대신하지 않습니다.<br>
+  과호흡이 반복되면 진료를 받아 보세요.
+</footer>
+
+<script>
+const orb = document.getElementById('orb');
+const phaseEl = document.getElementById('phase');
+const secsEl = document.getElementById('secs');
+const toggle = document.getElementById('toggle');
+const cyclesEl = document.getElementById('cycles');
+const elapsedEl = document.getElementById('elapsed');
+const tipEl = document.getElementById('tip');
+
+const MIN = 0.42, MAX = 1;
+const PATTERNS = {
+  '46':  { steps: [['들이쉬세요', 4, MAX], ['내쉬세요', 6, MIN]],
+           tip: '<strong>증상이 왔을 때</strong>는 내쉬는 숨에만 집중하세요. 입술을 살짝 오므리고 천천히, 길게 내쉬면 됩니다.' },
+  '426': { steps: [['들이쉬세요', 4, MAX], ['멈추세요', 2, MAX], ['내쉬세요', 6, MIN]],
+           tip: '<strong>평소 연습</strong>은 하루 2~3번, 한 번에 3~5분이면 충분합니다. 어깨가 아닌 배가 움직이도록 해 보세요.' },
+  'box': { steps: [['들이쉬세요', 4, MAX], ['멈추세요', 4, MAX], ['내쉬세요', 4, MIN], ['멈추세요', 4, MIN]],
+           tip: '<strong>박스 호흡</strong>은 네 단계가 같은 길이입니다. 리듬에 몸을 맡긴다는 느낌으로 따라가 보세요.' },
+  '478': { steps: [['들이쉬세요', 4, MAX], ['멈추세요', 7, MAX], ['내쉬세요', 8, MIN]],
+           tip: '<strong>4-7-8</strong>은 멈춤이 깁니다. 답답하면 억지로 버티지 말고 4-6으로 돌아가도 괜찮습니다.' }
+};
+let current = '46';
+let running = false;
+let stepTimer = null, clockTimer = null;
+let cycles = 0, startedAt = null, banked = 0;
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function setOrb(scale, dur) {
+  orb.classList.remove('idle');
+  orb.style.transition = 'transform ' + (reduced ? 0.4 : dur) + 's ' + (reduced ? 'ease' : 'linear');
+  orb.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+}
+
+function setReadout(inOrb) {
+  phaseEl.classList.toggle('outside', !inOrb);
+  secsEl.classList.toggle('outside', !inOrb);
+}
+
+function vibrate(ms) {
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+function fmt(s) {
+  return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+}
+
+function tickClock() {
+  const total = banked + (running && startedAt ? (Date.now() - startedAt) / 1000 : 0);
+  elapsedEl.textContent = fmt(total);
+}
+
+function runStep(i) {
+  if (!running) return;
+  const steps = PATTERNS[current].steps;
+  if (i >= steps.length) {
+    cycles++;
+    cyclesEl.textContent = cycles + '회 완료';
+    runStep(0);
+    return;
+  }
+  const [label, sec, target] = steps[i];
+  const isHold = label === '멈추세요';
+  setOrb(target, isHold ? 0.3 : sec);
+  setReadout(target === MAX || isHold && steps[i-1] && steps[i-1][2] === MAX);
+  vibrate(30);
+  let t = sec;
+  phaseEl.textContent = label;
+  secsEl.textContent = t;
+  stepTimer = setInterval(() => {
+    if (!running) { clearInterval(stepTimer); return; }
+    t--;
+    if (t <= 0) {
+      clearInterval(stepTimer);
+      runStep(i + 1);
+    } else {
+      secsEl.textContent = t;
+    }
+  }, 1000);
+}
+
+function start() {
+  running = true;
+  startedAt = Date.now();
+  toggle.textContent = '잠시 멈춤';
+  clockTimer = setInterval(tickClock, 1000);
+  runStep(0);
+}
+
+function stop(resetText) {
+  running = false;
+  clearInterval(stepTimer);
+  clearInterval(clockTimer);
+  if (startedAt) banked += (Date.now() - startedAt) / 1000;
+  startedAt = null;
+  toggle.textContent = '시작';
+  phaseEl.textContent = resetText || '준비되면 시작을 누르세요';
+  secsEl.innerHTML = '&nbsp;';
+  setReadout(false);
+  orb.style.transition = 'transform 0.6s ease';
+  orb.style.transform = 'translate(-50%, -50%) scale(' + MIN + ')';
+  setTimeout(() => { if (!running) orb.classList.add('idle'); }, 650);
+  tickClock();
+}
+
+toggle.addEventListener('click', () => running ? stop() : start());
+
+document.querySelectorAll('.pattern').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelector('.pattern.active').classList.remove('active');
+    btn.classList.add('active');
+    current = btn.dataset.p;
+    cycles = 0; banked = 0;
+    cyclesEl.textContent = '0회 완료';
+    tipEl.innerHTML = PATTERNS[current].tip;
+    stop();
+    elapsedEl.textContent = '0:00';
+  });
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running) stop('화면을 다시 열면 이어서 하세요');
+});
+</script>
+</body>
+</html>
